@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 import TaskForm, { CreateTaskPayload } from "@/components/task-form";
 import TaskList from "@/components/task-list";
@@ -11,10 +12,20 @@ const reminderSummaryFormatter = new Intl.DateTimeFormat(undefined, {
   timeStyle: "short",
 });
 
+const priorityRank: Record<Task["priority"], number> = {
+  HIGH: 0,
+  MEDIUM: 1,
+  LOW: 2,
+};
+
 const sortTasks = (tasks: Task[]) =>
   [...tasks].sort((a, b) => {
     if (a.completed !== b.completed) {
       return Number(a.completed) - Number(b.completed);
+    }
+
+    if (a.priority !== b.priority) {
+      return priorityRank[a.priority] - priorityRank[b.priority];
     }
 
     return new Date(a.deadline).getTime() - new Date(b.deadline).getTime();
@@ -24,7 +35,7 @@ export default function TaskDashboard() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
 
   const fetchTasks = useCallback(async () => {
     setIsLoading(true);
@@ -37,7 +48,7 @@ export default function TaskDashboard() {
       setTasks(sortTasks(payload));
     } catch (error) {
       console.error(error);
-      setToast("Unable to load tasks. Please refresh.");
+      toast.error("Unable to load tasks. Please refresh.");
     } finally {
       setIsLoading(false);
     }
@@ -47,9 +58,13 @@ export default function TaskDashboard() {
     fetchTasks();
   }, [fetchTasks]);
 
+  useEffect(() => {
+    const id = window.setInterval(() => setCurrentTime(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+
   const handleCreate = async (payload: CreateTaskPayload) => {
     setIsSubmitting(true);
-    setToast(null);
 
     try {
       const response = await fetch("/api/tasks", {
@@ -65,12 +80,12 @@ export default function TaskDashboard() {
 
       const created = (await response.json()) as Task;
       setTasks((prev) => sortTasks([...prev, created]));
-      setToast("Task added and reminder scheduled.");
+      toast.success("Task added and reminder scheduled.");
     } catch (error) {
       console.error(error);
       const message =
         error instanceof Error ? error.message : "Unable to create task";
-      setToast(message);
+      toast.error(message);
       throw error instanceof Error ? error : new Error(message);
     } finally {
       setIsSubmitting(false);
@@ -78,7 +93,6 @@ export default function TaskDashboard() {
   };
 
   const handleToggleComplete = async (task: Task, completed: boolean) => {
-    setToast(null);
     const previous = tasks;
     const optimisticTasks = tasks.map((current) =>
       current.id === task.id ? { ...current, completed } : current
@@ -95,12 +109,12 @@ export default function TaskDashboard() {
       if (!response.ok) {
         throw new Error("Failed to update task");
       }
-      setToast(
+      toast.success(
         completed ? "Great job! Task marked complete." : "Task reopened."
       );
     } catch (error) {
       console.error(error);
-      setToast("Could not update the task. Please try again.");
+      toast.error("Could not update the task. Please try again.");
       setTasks(previous); // revert to previous order/state
     }
   };
@@ -108,7 +122,6 @@ export default function TaskDashboard() {
   const handleDelete = async (task: Task) => {
     const previous = tasks;
     setTasks(tasks.filter((current) => current.id !== task.id));
-    setToast(null);
 
     try {
       const response = await fetch(`/api/tasks/${task.id}`, {
@@ -118,10 +131,10 @@ export default function TaskDashboard() {
       if (!response.ok) {
         throw new Error("Failed to delete task");
       }
-      setToast("Task removed.");
+      toast.success("Task removed.");
     } catch (error) {
       console.error(error);
-      setToast("Could not delete the task.");
+      toast.error("Could not delete the task.");
       setTasks(previous);
     }
   };
@@ -144,7 +157,7 @@ export default function TaskDashboard() {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-2xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-purple-500 p-6 text-white shadow-lg">
+      <section className="rounded-2xl bg-linear-to-br from-indigo-500 via-indigo-600 to-purple-500 p-6 text-white shadow-lg">
         <p className="text-sm uppercase tracking-wide text-white/80">
           Student Task &amp; Deadline Tracker
         </p>
@@ -176,17 +189,15 @@ export default function TaskDashboard() {
         )}
       </section>
 
-      {toast ? (
-        <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm">
-          {toast}
+      <section className="flex flex-col gap-6 lg:flex-row">
+        <div className="lg:w-1/2">
+          <TaskForm onCreate={handleCreate} isSubmitting={isSubmitting} />
         </div>
-      ) : null}
-
-      <section className="grid gap-6 lg:grid-cols-[2fr,3fr]">
-        <TaskForm onCreate={handleCreate} isSubmitting={isSubmitting} />
-        <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-6 shadow-inner">
+        <div className="space-y-4 rounded-xl border border-border bg-muted-surface p-6 shadow-inner lg:w-1/2">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-slate-900">Your Tasks</h2>
+            <h2 className="text-lg font-semibold text-foreground">
+              Your Tasks
+            </h2>
             <button
               type="button"
               onClick={fetchTasks}
@@ -201,6 +212,7 @@ export default function TaskDashboard() {
             isLoading={isLoading}
             onToggleComplete={handleToggleComplete}
             onDelete={handleDelete}
+            currentTime={currentTime}
           />
         </div>
       </section>
