@@ -13,6 +13,7 @@ export type CreateTaskPayload = {
 type TaskFormProps = {
   onCreate: (payload: CreateTaskPayload) => Promise<void>;
   isSubmitting: boolean;
+  onClose?: () => void;
 };
 
 const reminderOptions = [
@@ -36,13 +37,17 @@ const initialState = {
   priority: "MEDIUM" as const,
 };
 
-export default function TaskForm({ onCreate, isSubmitting }: TaskFormProps) {
+export default function TaskForm({
+  onCreate,
+  isSubmitting,
+  onClose,
+}: TaskFormProps) {
   const [formValues, setFormValues] = useState(initialState);
   const [localError, setLocalError] = useState<string | null>(null);
 
   const updateField = (
     key: keyof typeof formValues,
-    value: string | number,
+    value: string | number
   ) => {
     setFormValues((prev) => ({ ...prev, [key]: value }));
   };
@@ -74,20 +79,20 @@ export default function TaskForm({ onCreate, isSubmitting }: TaskFormProps) {
     try {
       await onCreate(payload);
       setFormValues(initialState);
+      if (onClose) {
+        onClose();
+      }
     } catch (error) {
       setLocalError(
         error instanceof Error
           ? error.message
-          : "Something went wrong. Please try again.",
+          : "Something went wrong. Please try again."
       );
     }
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-4 rounded-xl border border-slate-200 bg-white/70 p-6 shadow-sm backdrop-blur"
-    >
+    <form onSubmit={handleSubmit} className="space-y-4">
       <div>
         <label
           htmlFor="title"
@@ -178,7 +183,10 @@ export default function TaskForm({ onCreate, isSubmitting }: TaskFormProps) {
             name="priority"
             value={formValues.priority}
             onChange={(event) =>
-              updateField("priority", event.target.value as CreateTaskPayload["priority"])
+              updateField(
+                "priority",
+                event.target.value as CreateTaskPayload["priority"]
+              )
             }
             className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 shadow-sm transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
           >
@@ -205,4 +213,3 @@ export default function TaskForm({ onCreate, isSubmitting }: TaskFormProps) {
     </form>
   );
 }
-

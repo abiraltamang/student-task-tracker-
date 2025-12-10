@@ -18,7 +18,15 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   try {
     const body = await request.json();
-    const { title, description, deadline, reminderOffset, completed, priority } = body;
+    const {
+      title,
+      description,
+      deadline,
+      reminderOffset,
+      completed,
+      priority,
+      status,
+    } = body;
 
     const data: Record<string, unknown> = {};
 
@@ -34,12 +42,23 @@ export async function PATCH(request: Request, context: RouteContext) {
       data.completed = completed;
     }
 
+    if (
+      typeof status === "string" &&
+      ["todo", "in-progress", "done"].includes(status)
+    ) {
+      data.status = status;
+      // Auto-complete when moved to done
+      if (status === "done" && !data.completed) {
+        data.completed = true;
+      }
+    }
+
     if (typeof deadline === "string") {
       const parsedDeadline = new Date(deadline);
       if (Number.isNaN(parsedDeadline.getTime())) {
         return NextResponse.json(
           { error: "Deadline is not a valid date" },
-          { status: 400 },
+          { status: 400 }
         );
       }
       data.deadline = parsedDeadline;
@@ -59,7 +78,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     console.error(`Failed to update task ${id}`, error);
     return NextResponse.json(
       { error: "Failed to update task" },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }
@@ -79,8 +98,7 @@ export async function DELETE(_: Request, context: RouteContext) {
     console.error(`Failed to delete task ${id}`, error);
     return NextResponse.json(
       { error: "Failed to delete task" },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }
-
