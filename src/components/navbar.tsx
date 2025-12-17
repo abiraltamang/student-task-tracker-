@@ -21,7 +21,7 @@ export default function Navbar() {
         >
           <span
             aria-hidden="true"
-            className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-[0.6rem] text-slate-50"
+            className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-700 text-[0.6rem] text-slate-50"
           >
             {isDark ? "🌙" : "☀️"}
           </span>
@@ -31,5 +31,3 @@ export default function Navbar() {
     </header>
   );
 }
-
-

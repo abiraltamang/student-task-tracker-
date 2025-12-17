@@ -13,7 +13,7 @@ export async function GET() {
     console.error("Failed to fetch tasks", error);
     return NextResponse.json(
       { error: "Failed to fetch tasks" },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }
@@ -21,19 +21,20 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { title, description, deadline, reminderOffset, priority } = body ?? {};
+    const { title, description, deadline, reminderOffset, priority, status } =
+      body ?? {};
 
     if (!title || typeof title !== "string") {
       return NextResponse.json(
         { error: "Task title is required" },
-        { status: 400 },
+        { status: 400 }
       );
     }
 
     if (!deadline || typeof deadline !== "string") {
       return NextResponse.json(
         { error: "A deadline is required" },
-        { status: 400 },
+        { status: 400 }
       );
     }
 
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
     if (Number.isNaN(parsedDeadline.getTime())) {
       return NextResponse.json(
         { error: "Deadline is not a valid date" },
-        { status: 400 },
+        { status: 400 }
       );
     }
 
@@ -51,6 +52,8 @@ export async function POST(request: Request) {
         : 60;
 
     const normalizedPriority = normalizePriority(priority);
+    const normalizedStatus =
+      status === "in-progress" || status === "done" ? status : "todo";
 
     const task = await prisma.task.create({
       data: {
@@ -59,6 +62,7 @@ export async function POST(request: Request) {
         deadline: parsedDeadline,
         reminderOffset: reminderMinutes,
         priority: normalizedPriority,
+        status: normalizedStatus,
       },
     });
 
@@ -67,8 +71,7 @@ export async function POST(request: Request) {
     console.error("Failed to create task", error);
     return NextResponse.json(
       { error: "Failed to create task" },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }
-

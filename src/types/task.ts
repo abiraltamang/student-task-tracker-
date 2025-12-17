@@ -1,3 +1,5 @@
+export type TaskStatus = "todo" | "in-progress" | "done";
+
 export type Task = {
   id: number;
   title: string;
@@ -6,7 +8,7 @@ export type Task = {
   priority: "LOW" | "MEDIUM" | "HIGH";
   reminderOffset: number;
   completed: boolean;
+  status: TaskStatus;
   createdAt: string;
   updatedAt: string;
 };
-
