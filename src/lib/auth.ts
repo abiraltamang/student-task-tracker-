@@ -4,6 +4,8 @@ import Google from "next-auth/providers/google";
 import prisma from "./prisma";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
+  // Netlify runs behind a proxy; this prevents "UntrustedHost" / mis-detected URLs.
+  trustHost: true,
   adapter: PrismaAdapter(prisma),
   providers: [
     Google({
@@ -17,13 +19,19 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   callbacks: {
     async session({ session, token }) {
       if (session.user) {
-        // Get user from database to ensure we have the id
-        const user = await prisma.user.findUnique({
-          where: { email: session.user.email! },
-        });
-        if (user) {
-          session.user.id = user.id;
-        } else if (token.sub) {
+        // Prefer DB lookup (ensures correct id with adapter), but don't crash if email is missing.
+        if (session.user.email) {
+          const user = await prisma.user.findUnique({
+            where: { email: session.user.email },
+          });
+          if (user) {
+            session.user.id = user.id;
+            return session;
+          }
+        }
+
+        // Fallback: token.sub (may be present depending on strategy/provider)
+        if (token.sub) {
           session.user.id = token.sub;
         }
       }
