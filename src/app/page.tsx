@@ -211,7 +211,7 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => signIn("google")}
-                className="mt-8 flex items-center justify-center gap-3 rounded-lg bg-white px-8 py-4 text-base font-semibold text-indigo-600 shadow-lg transition hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-indigo-600"
+                className="mx-auto mt-8 flex items-center justify-center gap-3 rounded-lg bg-white px-8 py-4 text-base font-semibold text-indigo-600 shadow-lg transition hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-indigo-600"
               >
                 <svg
                   className="h-6 w-6"
