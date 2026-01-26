@@ -1,10 +1,20 @@
 import prisma from "@/lib/prisma";
 import { normalizePriority } from "@/lib/priority";
+import { auth } from "@/lib/auth";
 import { NextResponse } from "next/server";
 
 export async function GET() {
   try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
     const tasks = await prisma.task.findMany({
+      where: { userId: session.user.id },
       orderBy: [{ completed: "asc" }, { deadline: "asc" }],
     });
 
@@ -20,6 +30,14 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json();
     const { title, description, deadline, reminderOffset, priority, status } =
       body ?? {};
@@ -63,6 +81,7 @@ export async function POST(request: Request) {
         reminderOffset: reminderMinutes,
         priority: normalizedPriority,
         status: normalizedStatus,
+        userId: session.user.id,
       },
     });
 

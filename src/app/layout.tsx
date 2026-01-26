@@ -4,6 +4,7 @@ import { Toaster } from "sonner";
 
 import Navbar from "@/components/navbar";
 import { ThemeProvider } from "@/components/theme-provider";
+import { SessionProvider } from "@/components/session-provider";
 
 import "./globals.css";
 
@@ -33,16 +34,18 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <ThemeProvider>
-          <Navbar />
-          {children}
-          <Toaster
-            position="top-right"
-            duration={3000}
-            richColors
-            closeButton
-          />
-        </ThemeProvider>
+        <SessionProvider>
+          <ThemeProvider>
+            <Navbar />
+            {children}
+            <Toaster
+              position="top-right"
+              duration={3000}
+              richColors
+              closeButton
+            />
+          </ThemeProvider>
+        </SessionProvider>
       </body>
     </html>
   );

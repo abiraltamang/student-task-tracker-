@@ -1,5 +1,6 @@
 import prisma from "@/lib/prisma";
 import { normalizePriority } from "@/lib/priority";
+import { auth } from "@/lib/auth";
 import { NextResponse } from "next/server";
 
 type RouteContext = {
@@ -17,6 +18,29 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
 
   try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    // Verify task belongs to user
+    const existingTask = await prisma.task.findUnique({
+      where: { id },
+    });
+
+    if (!existingTask) {
+      return NextResponse.json({ error: "Task not found" }, { status: 404 });
+    }
+
+    if (existingTask.userId !== session.user.id) {
+      return NextResponse.json(
+        { error: "Forbidden" },
+        { status: 403 }
+      );
+    }
     const body = await request.json();
     const {
       title,
@@ -92,6 +116,30 @@ export async function DELETE(_: Request, context: RouteContext) {
   }
 
   try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    // Verify task belongs to user
+    const existingTask = await prisma.task.findUnique({
+      where: { id },
+    });
+
+    if (!existingTask) {
+      return NextResponse.json({ error: "Task not found" }, { status: 404 });
+    }
+
+    if (existingTask.userId !== session.user.id) {
+      return NextResponse.json(
+        { error: "Forbidden" },
+        { status: 403 }
+      );
+    }
+
     await prisma.task.delete({ where: { id } });
     return NextResponse.json({ success: true });
   } catch (error) {
