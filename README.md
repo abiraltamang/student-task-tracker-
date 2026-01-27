@@ -1,4 +1,4 @@
-## Student Task & Deadline Tracker
+## Student Assignment Tracker
 
 A task management web app for students built with Next.js 16, Tailwind CSS v4, Prisma ORM, and SQLite. Create assignments, set reminder offsets, and mark items complete from a single dashboard.
 

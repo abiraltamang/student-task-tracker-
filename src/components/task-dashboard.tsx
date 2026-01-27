@@ -80,7 +80,7 @@ export default function TaskDashboard() {
     if (typeof window !== "undefined") {
       localStorage.setItem(
         "notificationsEnabled",
-        String(notificationsEnabled)
+        String(notificationsEnabled),
       );
     }
   }, [notificationsEnabled]);
@@ -89,7 +89,7 @@ export default function TaskDashboard() {
   const { permission, requestPermission } = useNotifications(
     tasks,
     currentTime,
-    notificationsEnabled
+    notificationsEnabled,
   );
 
   const handleCreate = async (payload: CreateTaskPayload) => {
@@ -125,7 +125,7 @@ export default function TaskDashboard() {
   const handleToggleComplete = async (task: Task, completed: boolean) => {
     const previous = tasks;
     const optimisticTasks = tasks.map((current) =>
-      current.id === task.id ? { ...current, completed } : current
+      current.id === task.id ? { ...current, completed } : current,
     );
     setTasks(sortTasks(optimisticTasks));
 
@@ -140,7 +140,7 @@ export default function TaskDashboard() {
         throw new Error("Failed to update task");
       }
       toast.success(
-        completed ? "Great job! Task marked complete." : "Task reopened."
+        completed ? "Great job! Task marked complete." : "Task reopened.",
       );
     } catch (error) {
       console.error(error);
@@ -178,7 +178,7 @@ export default function TaskDashboard() {
             status,
             completed: status === "done" ? true : current.completed,
           }
-        : current
+        : current,
     );
     setTasks(sortTasks(optimisticTasks));
 
@@ -198,16 +198,16 @@ export default function TaskDashboard() {
 
       const updated = (await response.json()) as Task;
       setTasks(
-        sortTasks(tasks.map((t) => (t.id === updated.id ? updated : t)))
+        sortTasks(tasks.map((t) => (t.id === updated.id ? updated : t))),
       );
       toast.success(
         `Task moved to ${
           status === "done"
             ? "Done"
             : status === "in-progress"
-            ? "In Progress"
-            : "To Do"
-        }.`
+              ? "In Progress"
+              : "To Do"
+        }.`,
       );
     } catch (error) {
       console.error(error);
@@ -239,7 +239,7 @@ export default function TaskDashboard() {
     <div className="space-y-8">
       <section className="rounded-2xl bg-linear-to-br from-indigo-500 via-indigo-600 to-purple-500 p-6 text-white shadow-lg">
         <p className="text-sm uppercase tracking-wide text-white/80">
-          Student Task &amp; Deadline Tracker
+          Student Assignment Tracker
         </p>
         <h1 className="mt-2 text-3xl font-semibold">
           Stay on top of every assignment
@@ -280,11 +280,11 @@ export default function TaskDashboard() {
                   const newPermission = await requestPermission();
                   if (newPermission === "granted") {
                     toast.success(
-                      "Notifications enabled! You'll receive reminders before deadlines."
+                      "Notifications enabled! You'll receive reminders before deadlines.",
                     );
                   } else if (newPermission === "denied") {
                     toast.error(
-                      "Notifications blocked. Please enable them in your browser settings."
+                      "Notifications blocked. Please enable them in your browser settings.",
                     );
                   }
                 }}
@@ -322,13 +322,15 @@ export default function TaskDashboard() {
                     }
                     className={clsx(
                       "relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:ring-offset-2",
-                      notificationsEnabled ? "bg-indigo-600" : "bg-slate-300"
+                      notificationsEnabled ? "bg-indigo-600" : "bg-slate-300",
                     )}
                   >
                     <span
                       className={clsx(
                         "inline-block h-4 w-4 transform rounded-full bg-white transition-transform",
-                        notificationsEnabled ? "translate-x-6" : "translate-x-1"
+                        notificationsEnabled
+                          ? "translate-x-6"
+                          : "translate-x-1",
                       )}
                     />
                   </button>
@@ -337,7 +339,7 @@ export default function TaskDashboard() {
                       "text-sm font-medium",
                       notificationsEnabled
                         ? "text-emerald-700"
-                        : "text-slate-500"
+                        : "text-slate-500",
                     )}
                   >
                     {notificationsEnabled ? "On" : "Off"}
@@ -365,7 +367,7 @@ export default function TaskDashboard() {
                   "rounded-lg px-3 py-1.5 text-sm font-semibold transition",
                   viewMode === "list"
                     ? "bg-indigo-600 text-white"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200",
                 )}
               >
                 List
@@ -377,7 +379,7 @@ export default function TaskDashboard() {
                   "rounded-lg px-3 py-1.5 text-sm font-semibold transition",
                   viewMode === "board"
                     ? "bg-indigo-600 text-white"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200",
                 )}
               >
                 Board

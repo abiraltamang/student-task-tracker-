@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Student Task & Deadline Tracker",
+  title: "Student Assignment Tracker",
   description:
     "Plan coursework, set reminders, and mark student tasks complete in one simple dashboard.",
 };

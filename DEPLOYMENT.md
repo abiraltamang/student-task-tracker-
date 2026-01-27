@@ -1,6 +1,6 @@
 # Deployment Guide for Netlify
 
-This guide will help you deploy the Student Task Tracker to Netlify.
+This guide will help you deploy the Student Assignment Tracker to Netlify.
 
 ## ⚠️ Important: Database Migration Required
 
@@ -11,23 +11,27 @@ This guide will help you deploy the Student Task Tracker to Netlify.
 You have several options:
 
 ### Option A: Supabase (Recommended - Free tier available)
+
 1. Go to [supabase.com](https://supabase.com)
 2. Create a new project
 3. Go to Settings → Database
 4. Copy the connection string (it will look like: `postgresql://user:password@host:port/database`)
 
 ### Option B: Railway (Free tier available)
+
 1. Go to [railway.app](https://railway.app)
 2. Create a new project
 3. Add a PostgreSQL database
 4. Copy the connection string
 
 ### Option C: Neon (Free tier available)
+
 1. Go to [neon.tech](https://neon.tech)
 2. Create a new project
 3. Copy the connection string
 
 ### Option D: Render (Free tier available)
+
 1. Go to [render.com](https://render.com)
 2. Create a new PostgreSQL database
 3. Copy the connection string
@@ -44,6 +48,7 @@ datasource db {
 ```
 
 Then run:
+
 ```bash
 yarn prisma migrate dev --name migrate_to_postgresql
 ```
@@ -67,6 +72,7 @@ DATABASE_URL="your-postgres-connection-string" yarn prisma migrate deploy
 ### Method 1: Deploy via Netlify Dashboard
 
 1. **Push your code to GitHub/GitLab/Bitbucket**
+
    ```bash
    git add .
    git commit -m "Prepare for Netlify deployment"
@@ -85,6 +91,7 @@ DATABASE_URL="your-postgres-connection-string" yarn prisma migrate deploy
 
 4. **Set Environment Variables:**
    Go to Site settings → Environment variables and add:
+
    ```
    DATABASE_URL=your-postgresql-connection-string
    AUTH_SECRET=your-secret-key-here
@@ -105,11 +112,13 @@ DATABASE_URL="your-postgres-connection-string" yarn prisma migrate deploy
 ### Method 2: Deploy via Netlify CLI
 
 1. **Install Netlify CLI:**
+
    ```bash
    npm install -g netlify-cli
    ```
 
 2. **Login to Netlify:**
+
    ```bash
    netlify login
    ```
@@ -136,9 +145,9 @@ Create `netlify/plugins/prisma-migrate.js`:
 module.exports = {
   onBuild: async ({ utils }) => {
     try {
-      await utils.run.command('npx prisma migrate deploy');
+      await utils.run.command("npx prisma migrate deploy");
     } catch (error) {
-      utils.build.failBuild('Database migration failed', { error });
+      utils.build.failBuild("Database migration failed", { error });
     }
   },
 };
@@ -157,16 +166,19 @@ Then update `netlify.toml`:
 ## Troubleshooting
 
 ### Build Fails with Prisma Errors
+
 - Make sure `DATABASE_URL` is set correctly
 - Ensure PostgreSQL database is accessible from Netlify's IPs
 - Check that `postinstall` script runs: `prisma generate`
 
 ### Authentication Not Working
+
 - Verify `NEXTAUTH_URL` matches your Netlify domain exactly
 - Check that Google OAuth redirect URI includes your Netlify domain
 - Ensure `AUTH_SECRET` is set
 
 ### Database Connection Issues
+
 - Verify your PostgreSQL connection string format
 - Check if your database provider requires IP whitelisting
 - Some providers (like Supabase) require SSL: add `?sslmode=require` to connection string
@@ -193,4 +205,3 @@ Make sure these are set in Netlify:
 - [Netlify Next.js Docs](https://docs.netlify.com/integrations/frameworks/next-js/)
 - [Prisma Deployment Guide](https://www.prisma.io/docs/guides/deployment)
 - [NextAuth.js Deployment](https://next-auth.js.org/deployment)
-
